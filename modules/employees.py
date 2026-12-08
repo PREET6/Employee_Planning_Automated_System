@@ -359,3 +359,107 @@ def view_employee_availability():
 
         cursor.close()
         connection.close()
+
+
+
+def update_employee_availability():
+
+    connection = get_db_connection()
+
+    if connection is None:
+        return
+
+    cursor = connection.cursor()
+
+    print("\n========== UPDATE EMPLOYEE AVAILABILITY ==========\n")
+
+    try:
+
+        availability_id = input("Enter Availability ID: ")
+
+        cursor.execute("""
+            SELECT
+                availability_id,
+                employee_id,
+                availability_type_id,
+                start_date,
+                end_date,
+                unavailable_hours_per_day,
+                remarks
+            FROM employee_availability
+            WHERE availability_id = %s
+        """, (availability_id,))
+
+        record = cursor.fetchone()
+
+        if record is None:
+            print("\nAvailability record not found.")
+            return
+
+        print("\nExisting Record:")
+        print("Employee ID:", record[1])
+        print("Start Date:", record[3])
+        print("End Date:", record[4])
+        print("Unavailable Hours:", record[5])
+        print("Remarks:", record[6])
+
+        print("\nAvailability Types:")
+        print("1. COMP_OFF")
+        print("2. SUPPORT_DUTY")
+        print("3. NIGHT_SUPPORT")
+        print("4. OTHER_LEAVE")
+
+        choice = input("\nSelect New Availability Type (1-4): ")
+
+        availability_types = {
+            "1": 1,
+            "2": 2,
+            "3": 3,
+            "4": 4
+        }
+
+        if choice not in availability_types:
+            print("\nInvalid availability type.")
+            return
+
+        availability_type_id = availability_types[choice]
+
+        start_date = input("Enter New Start Date (YYYY-MM-DD): ")
+        end_date = input("Enter New End Date (YYYY-MM-DD): ")
+
+        unavailable_hours = input("Enter New Unavailable Hours Per Day: ")
+
+        remarks = input("Enter New Remarks: ")
+
+        cursor.execute("""
+            UPDATE employee_availability
+            SET
+                availability_type_id = %s,
+                start_date = %s,
+                end_date = %s,
+                unavailable_hours_per_day = %s,
+                remarks = %s
+            WHERE availability_id = %s
+        """, (
+            availability_type_id,
+            start_date,
+            end_date,
+            unavailable_hours,
+            remarks,
+            availability_id
+        ))
+
+        connection.commit()
+
+        print("\nEmployee availability updated successfully!")
+
+    except Exception as e:
+
+        connection.rollback()
+
+        print("\nError:", e)
+
+    finally:
+
+        cursor.close()
+        connection.close()

@@ -1,5 +1,5 @@
 from modules.employees import (view_employees, add_employee, update_employee, delete_employee,
-                               add_employee_availability,view_employee_availability)
+                               add_employee_availability,view_employee_availability, update_employee_availability)
 from modules.projects import (add_project, view_projects, update_project, update_project_status, 
                               view_project_stage_history, add_stage_buffer_days, move_project_to_next_stage, 
                               view_employee_workload)
@@ -24,6 +24,7 @@ while True:
     print("12. View Employees Workload")
     print("13. Add Employee Availibility")
     print('14. View Employees Availability')
+    print("15. Update Employee Availability")
     print('\n0. Exit')
 
     choice = input('\nEnter your choice: \n')
@@ -68,6 +69,9 @@ while True:
 
     elif choice == '14':
         view_employee_availability()
+
+    elif choice == '15':
+        update_employee_availability()
 
     elif choice == '0':
         print('Exiting the program.\n')
